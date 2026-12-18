@@ -34,18 +34,25 @@ def get_config():
 
 cfg = get_config()
 
-if cfg['debug']:
-    jax_prng_key = jax.random.key(42)
-    np.random.seed(42)
-else:
-    jax_prng_key = jax.random.key(np.random.randint(0, 2**16))
+#if cfg['debug']:
+#    jax_prng_key = jax.random.key(42)
+#    np.random.seed(42)
+#else:
+#    jax_prng_key = jax.random.key(np.random.randint(0, 2**16))
 
+jax_prng_key = None # disables jax gpu initialization during import
 def next_random_key():
     global jax_prng_key
+    if jax_prng_key is None: 
+        seed = 42 if cfg["debug"] else np.random.randint(0, 2**16)
+        jax_prng_key = jax.random.key(seed)
     jax_prng_key, subkey = jax.random.split(jax_prng_key)
     return subkey
 def next_random_keys(num):
     global jax_prng_key
+    if jax_prng_key is None: 
+        seed = 42 if cfg["debug"] else np.random.randint(0, 2**16)
+        jax_prng_key = jax.random.key(seed)
     keys = jax.random.split(jax_prng_key, num+1)
     jax_prng_key = keys[0]
     return keys[1:]
